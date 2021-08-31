@@ -1,1 +1,1 @@
-Welcome to the Elaborato_aloritmi_19_20_BT wiki!
+The Wiki will contains all the pseudocode generated for the project
