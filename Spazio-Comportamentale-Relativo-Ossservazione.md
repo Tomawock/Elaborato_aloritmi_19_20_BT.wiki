@@ -1,6 +1,6 @@
-# Pseudocodice Spazio Comportamentale
+# Pseudocodice Spazio Comportamentale Relativo a un Osservazione Lineare
 
-Spazio Comportamentale (FA, Transizioni, Etichette)\
+Spazio Comportamentale Realtivo Osservazione(FA, Transizioni, Etichette, Osservazioni)\
 **INIZIO SETUP STATO INZIALE**\
 initial_state = null\
 for *[PEROGNI]* FA do
