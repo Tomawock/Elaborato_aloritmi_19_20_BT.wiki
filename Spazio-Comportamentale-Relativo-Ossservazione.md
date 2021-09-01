@@ -71,7 +71,7 @@ while behavioral_state_queue not empty do
     behavioral_state_queue.add(next_behavioral_state) #aggiungo il nuovo stato # comportamentale all'insieme degli stati comportamentali
     
 
-    if next_behavioral_state.is_final() do #controllo se ha eventi nulli in tutti i links
+    if next_behavioral_state.is_final() do #controllo se ha eventi nulli in tutti i links e l'indice dello stato è pari a len(O)
       behavioral_state_graph.add(next_stato_comportamentale)
     end if
     snapshot.add(behavioral_state_queue,behavioral_state_final, behavioral_state_graph) #salvo lo stato generico della DFA in questo preciso istante ovvero dopo avere creato i nuovi stai terminale e non
