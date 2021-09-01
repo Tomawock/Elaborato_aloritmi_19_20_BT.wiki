@@ -36,8 +36,16 @@ while behavioral_state_queue not empty do
     end for
   end for
 
-  # deleteting wrong allowed_transitions in respect to observation
-  
+  # deleting wrong allowed_transitions in respect to observation
+  if len(O) > behavioral_state_actual.observation_index do
+    for at in allowed_transitions do
+      if at.label != O[behavioral_state_actual.observation_index+1] and at.label != "" do
+         allowed_transitions.remove(at)
+      end if
+    end for
+  else do
+    allowed_transition=[]
+  end if
 
   # FINE SCELTA TRANSIZIONI ABILITATE
 
@@ -59,10 +67,9 @@ while behavioral_state_queue not empty do
 
     behavioral_state_graph.add(behavioral_state_actual,ta,next_behavioral_state)
 
-    # (aggiungo in modo tale da evitare cicli ricorsivi in quaunto questo stato non dovra mai # piu entrare nella lista degli stati_comportamentali *vedi t3b e nodo originale*)
-    # if next_behavioral_state not in behavioral_state_graph
-    #   behavioral_state_queue.add(next_behavioral_state) #aggiungo il nuovo stato # comportamentale all'insieme degli stati comportamentali
-    # end if
+
+    behavioral_state_queue.add(next_behavioral_state) #aggiungo il nuovo stato # comportamentale all'insieme degli stati comportamentali
+    
 
     if next_behavioral_state.is_final() do #controllo se ha eventi nulli in tutti i links
       behavioral_state_graph.add(next_stato_comportamentale)
