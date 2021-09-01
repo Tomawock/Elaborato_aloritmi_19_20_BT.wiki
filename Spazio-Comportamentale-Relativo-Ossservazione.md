@@ -1,98 +1,123 @@
-# Pseudocodice Spazio Comportamentale Relativo a un Osservazione Lineare
+# Pseudocodice Spazio Comportamentale relativo ad un osservazione lineare
 
-Spazio Comportamentale Realtivo Osservazione(FA, Transizioni, Etichette, Osservazioni)\
-**INIZIO SETUP STATO INZIALE**\
-initial_state = null\
-for *[PEROGNI]* FA do
+__Spazio Comportamentale (FA, Transizioni, Etichette, Osservazione)__
+```
+# INIZIO SETUP STATO INZIALE
+initial_state = null
+for all FA do
+  if state is initial do
+    initial_state.list_fa_state <- initial_state(FA)
 
-if state is initial do
-  * initial_state.list_fa_state <- initial_state(FA)
 
-links <- link_univoci(Transizioni)\
-initial_state.link <- links(ε) #aggiunngo per ogni link univoco il link con l'evento vuoto\
-behavioral_state_queue = queue.LifoQueue()\
-behavioral_state_graph = []\
-behavioral_state_final = []\
-snapshot = []
+links <- link_univoci(Transizioni)
+initial_state.link <- links(ε) #aggiunngo per ogni link univoco il link con l'evento vuoto
+initial_state.observation_index <- 0
 
-**FINE SETUP STATO INZIALE**\
-**CREO LISTA CHE CONTIENE GLI STATI IN MODO DA POTERLI AESAMNIARE UNO ALLA VOLTA ED ESPANDERE L'ALBERO DI RICERCA**
+behavioral_state_queue <- LifoQueue
+behavioral_state_graph <- []
+behavioral_state_final <- []
+snapshot <- []
 
-behavioral_state_queue.put(initial_state) #LIFO QUEUE per gestire tutti i possibili statie capire quando abbiamo terminato
+# FINE SETUP STATO INZIALE
+behavioral_state_queue.put(initial_state) #LIFO QUEUE per gestire tutti i possibili stati e capire quando abbiamo terminato
 
-while(behavioral_state_queue not empty)\
-behavioral_state_actual = behavioral_state_queue.pop\
-**INIZIO SCELTA TRANSIZIONI ABILITATE**\
->for *[PEROGNI]* behavioral_state_actual.stati do\
-possible_transitions <- bh_state.transitions
->>for possible_transition do
->>> if is_allowed(possible_transition):
+while behavioral_state_queue not empty do
+
+  behavioral_state_actual = behavioral_state_queue.pop
+
+  # INIZIO SCELTA TRANSIZIONI ABILITATE
+
+  for all behavioral_state_actual.stati do
+    possible_transitions <- bh_state.transitions
+    for possible_transition do
+      if is_allowed(possible_transition) do
         allowed_transitions.add(possible_transition)
+      end if
+    end for
+  end for
 
-**FINE SCELTA TRANSIZIONI ABILITATE**\
+  # deleteting wrong allowed_transitions in respect to observation
+  
 
-**INIZIO CAMBIO STATO FA**\
-*ta* == transizione abilitata\
-*fa* == Automa\
-*[indice]* == posizione nella lista
+  # FINE SCELTA TRANSIZIONI ABILITATE
 
-* for allowed_transitions do
-    next_behavioral_state = behavioral_state_actual #lo stato come quello di partenza in qaunto è lo stesso di partenza ma con minime variazioni\
-    next_behavioral_state.state_list[ta.getFA].state = ta.next_state #aggiorno lo stato attuale con il suo successore rispetto alla transizione (da stato 20 passo al 21)\
-    **SETTO IL NUOVO STATO IN BASE ALL'OUT DELLA TRANSAZIONE**
-    * for ta_link in ta.out_link do\
-      next_behavioral_state.link_list[ta_link].event = ta_link.event #setto nel next stato comportamentale l'evento di ingresso nuove in base al nome del link vecchio\
+  # INIZIO CAMBIO STATO FA
+  # ta == transizione abilitata
+  # fa== Automa
+  # [indice] == posizione nella lista
+
+  for allowed_transitions do
+    next_behavioral_state = behavioral_state_actual #lo stato come quello di partenza in qaunto è lo stesso di partenza ma con minime variazioni
+    next_behavioral_state.state_list[ta.getFA].state = ta.next_state # aggiorno lo stato attuale con il suo successore rispetto alla transizione (da stato 20 passo al 21)\
+    # SETTO IL NUOVO STATO IN BASE ALL'OUT DELLA TRANSAZIONE
+    for ta_link in ta.out_link do
+      next_behavioral_state.link_list[ta_link].event = ta_link.event # setto nel next stato comportamentale l'evento di ingresso nuove in base al nome del link vecchio
+    end for
+
+    #Update observation_index on next_behavioral_state
+    next_behavioral_state.observation_index <- next_behavioral_state.observation_index +1
+
     behavioral_state_graph.add(behavioral_state_actual,ta,next_behavioral_state)
 
-    (aggiungo in modo tale da evitare cicli ricorsivi inq aunto questo stato non dovra mai piu entrare nella lista degli stati_comportamentali *vedi t3b e nodo originale*)
-    * if next_behavioral_state **non** in behavioral_state_graph
-      * behavioral_state_queue.add(next_behavioral_state) #aggiungo il nuovo stato comportamentale all'insieme degli stati comportamentali
+    # (aggiungo in modo tale da evitare cicli ricorsivi in quaunto questo stato non dovra mai # piu entrare nella lista degli stati_comportamentali *vedi t3b e nodo originale*)
+    # if next_behavioral_state not in behavioral_state_graph
+    #   behavioral_state_queue.add(next_behavioral_state) #aggiungo il nuovo stato # comportamentale all'insieme degli stati comportamentali
+    # end if
 
-    * if next_behavioral_state.is_final() #controllo se ha eventi nulli in tutti i links
-      * behavioral_state_graph.add(next_stato_comportamentale)
-      snapshot.add(behavioral_state_queue,behavioral_state_final, behavioral_state_graph) #salvo lo stato generico della DFA in questo preciso istante ovvero dopo avere creato i nuovi stai terminale e non
+    if next_behavioral_state.is_final() do #controllo se ha eventi nulli in tutti i links
+      behavioral_state_graph.add(next_stato_comportamentale)
+    end if
+    snapshot.add(behavioral_state_queue,behavioral_state_final, behavioral_state_graph) #salvo lo stato generico della DFA in questo preciso istante ovvero dopo avere creato i nuovi stai terminale e non
+  end if
+  # FINE SETTAGGIO DEL NUOVO STATO IN BASE ALL'OUT DELLA TRANSAZIONE
+end while
 
-  **FINE SETTAGGIO DEL NUOVO STATO IN BASE ALL'OUT DELLA TRANSAZIONE**\
-
-**FINE CAMBIO STATO FA**
-
-**INIZIO POTATURA**\
+# INIZIO POTATURA
 for (parent, transition, child) in behavioral_state_graph do
-  * if child not in behavioral_state_final and not has_son(child)
-    * remove (parent, transition, child) from behavioral_state_graph
+  if child not in behavioral_state_final and not has_son(child)
+    remove (parent, transition, child) from behavioral_state_graph
+  end if
+end for
 
-**FINE POTATURA**\
-TODO
-has_figlio()\
-**INIZIO RINOMINAZONE**\
-behavioral_state_enumerated = behavioral_state_graph\
-label <- 0\
-* for (p, t, c) in behavioral_state_enumerated do
-  * if found do\
-  label=label +1\
-  found=false
- * for (p2, t2, c2) in behavioral_state_enumerated do
-    * if p==p2 do
-      * if p2.name =="" do
-        p2.name=label\
-        found=true
-    * else if p==c2 do
-      * if c2.name =="" do
-        c2.name=label\
-        found=true
-* for (p, t, c) in behavioral_state_enumerated do
-  * if found do\
-  label=label +1\
-  found=false
-  * for (p2, t2, c2) in behavioral_state_enumerated do
-    * if c==c2 do
-      * if c2.name =="" do
-        c2.name=label\
-        found=true
+# FINE POTATURA
 
-**FINIE RINOMINAZONE**\
-TODO
-get_etichetta()
+# INIZIO RINOMINAZONE
+
+label <- 0
+for (p, t, c) in behavioral_state_graph do
+  if found do
+  label=label +1
+  found=false
+ for (p2, t2, c2) in behavioral_state_graph do
+    if p==p2 do
+      if p2.name =="" do
+        p2.name=label
+        found=true
+    else if p==c2 do
+      if c2.name =="" do
+        c2.name=label
+        found=true
+      end if
+    end if
+  end for
+end for
+for (p, t, c) in behavioral_state_graph do
+  if found do
+    label=label +1
+    found=false
+  end if
+  for (p2, t2, c2) in behavioral_state_graph do
+    if c==c2 do
+      if c2.name =="" do
+        c2.name=label
+        found=true
+      end if
+    end if
+  end for
+end for
+
+# FINIE RINOMINAZONE
+```
 
 ## Note
 **Transazioni hanno un nome univoco, partono da uno statoe ed arrivano in un'altro non puo essitere che una transizione parta da uno stato ed arrivi in 2 stati differenti**
